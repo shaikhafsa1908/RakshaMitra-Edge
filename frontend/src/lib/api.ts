@@ -4,10 +4,13 @@ export class ApiError extends Error {
   code: string; status: number;
   constructor(code: string, message: string, status: number) { super(message); this.code = code; this.status = status; }
 }
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+
+const apiPath = (path: string) => `${API_BASE_URL}${path}`;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
-  try { res = await fetch(path, init); }
+  try { res = await fetch(apiPath(path), init); }
   catch { throw new ApiError("network", "Cannot reach the local RakshaMitra backend. Is it running on this computer?", 0); }
   if (!res.ok) {
     let code = "http_error", message = `Request failed (${res.status}).`;
@@ -39,6 +42,6 @@ export const api = {
   deleteOne: (id: string) => request<{ deleted: number }>(`/api/history/${id}`, { method: "DELETE" }),
   clear: (scope: "all" | "user" | "demo" = "all") => request<{ deleted: number }>(`/api/history?scope=${scope}`, { method: "DELETE" }),
   loadDemo: () => request<{ loaded: number; already_present: number }>("/api/demo/load", { method: "POST" }),
-  reportUrl: (id: string, format: "md" | "json" = "md") => `/api/analyses/${id}/report?format=${format}`,
-  csvUrl: (includeDemo = false) => `/api/export/history.csv?include_demo=${includeDemo}`,
+  reportUrl: (id: string, format: "md" | "json" = "md") => apiPath(`/api/analyses/${id}/report?format=${format}`),
+csvUrl: (includeDemo = false) => apiPath(`/api/export/history.csv?include_demo=${includeDemo}`),
 };
