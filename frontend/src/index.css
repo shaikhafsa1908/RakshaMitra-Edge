@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 244 246 252; --surface: 255 255 255; --surface2: 240 243 251; --line: 219 225 240;
+  --ink: 15 23 52; --muted: 90 101 134; --brand: 37 99 235; --violet: 109 93 252;
+  --ok: 5 150 105; --warn: 180 83 9; --danger: 200 30 60; --shadow: 30 40 90;
+}
+.dark {
+  --bg: 8 12 32; --surface: 16 22 52; --surface2: 24 32 70; --line: 40 52 100;
+  --ink: 232 237 255; --muted: 150 163 205; --brand: 82 156 255; --violet: 150 132 255;
+  --ok: 52 211 153; --warn: 251 191 36; --danger: 251 113 133; --shadow: 0 0 10;
+}
+html, body, #root { height: 100%; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(60rem 30rem at 10% -10%, rgb(var(--violet) / 0.14), transparent 60%),
+              radial-gradient(50rem 28rem at 100% 0%, rgb(var(--brand) / 0.12), transparent 55%);
+}
+#root { position: relative; z-index: 1; }
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgb(var(--violet) / 0.35); }
+.glass { background: rgb(var(--surface) / 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.grad-text { background: linear-gradient(90deg, rgb(var(--violet)), rgb(var(--brand))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-grad { background-image: linear-gradient(135deg, rgb(109 93 252), rgb(37 99 235)); }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
