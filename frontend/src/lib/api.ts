@@ -15,12 +15,13 @@ export class ApiError extends Error {
 
   constructor(code: string, message: string, status: number) {
     super(message);
+    this.name = "ApiError";
     this.code = code;
     this.status = status;
   }
 }
 
-// Backend URL configured through VITE_API_URL in Render.
+// Backend URL configured through VITE_API_URL.
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 const apiPath = (path: string) => `${API_BASE_URL}${path}`;
@@ -46,11 +47,11 @@ async function request<T>(
     let message = `Request failed (${res.status}).`;
 
     try {
-      const j = await res.json();
+      const data = await res.json();
 
-      if (j?.error) {
-        code = j.error.code ?? code;
-        message = j.error.message ?? message;
+      if (data?.error) {
+        code = data.error.code ?? code;
+        message = data.error.message ?? message;
       }
     } catch {
       // Response was not JSON.
@@ -93,8 +94,8 @@ export const api = {
     ),
 
   extractScreenshot: (file: File) => {
-    const f = new FormData();
-    f.append("file", file);
+    const formData = new FormData();
+    formData.append("file", file);
 
     return request<{
       text: string;
@@ -103,13 +104,13 @@ export const api = {
       characters: number;
     }>("/api/extract/screenshot", {
       method: "POST",
-      body: f,
+      body: formData,
     });
   },
 
   extractAudio: (file: File) => {
-    const f = new FormData();
-    f.append("file", file);
+    const formData = new FormData();
+    formData.append("file", file);
 
     return request<{
       text: string;
@@ -119,7 +120,7 @@ export const api = {
       note: string;
     }>("/api/extract/audio", {
       method: "POST",
-      body: f,
+      body: formData,
     });
   },
 
@@ -154,15 +155,15 @@ export const api = {
   history: (
     params: Record<string, string | number | undefined>
   ) => {
-    const q = new URLSearchParams();
+    const query = new URLSearchParams();
 
-    Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined && v !== "") {
-        q.set(k, String(v));
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") {
+        query.set(key, String(value));
       }
     });
 
-    return request<HistoryPage>(`/api/history?${q}`);
+    return request<HistoryPage>(`/api/history?${query}`);
   },
 
   analysis: (id: string) =>
