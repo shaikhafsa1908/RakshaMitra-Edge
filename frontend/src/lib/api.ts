@@ -194,3 +194,4 @@ export const api = {
   csvUrl: (includeDemo = false) =>
     apiPath(`/api/export/history.csv?include_demo=${includeDemo}`),
 };
+
